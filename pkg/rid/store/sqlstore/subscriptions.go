@@ -9,6 +9,7 @@ import (
 	dssmodels "github.com/interuss/dss/pkg/models"
 	ridmodels "github.com/interuss/dss/pkg/rid/models"
 	dssql "github.com/interuss/dss/pkg/sql"
+	"github.com/interuss/dss/pkg/timestamp"
 	"github.com/interuss/stacktrace"
 
 	"github.com/golang/geo/s2"
@@ -83,6 +84,11 @@ func (r *repo) processOne(ctx context.Context, query string, args ...any) (*ridm
 	return subs[0], nil
 }
 
+// CurrentTime returns the SQL repository's current clock value.
+func (r *repo) CurrentTime(_ context.Context) time.Time {
+	return r.clock.Now()
+}
+
 // MaxSubscriptionCountInCellsByOwner counts how many subscriptions the
 // owner has in each one of these cells, and returns the number of subscriptions
 // in the cell with the highest number of subscriptions.
@@ -107,7 +113,7 @@ func (r *repo) MaxSubscriptionCountInCellsByOwner(ctx context.Context, cells s2.
       GROUP BY cell_id
     ) as q2`
 
-	row := r.QueryRow(ctx, query, owner, r.clock.Now(), dssql.CellUnionToCellIds(cells))
+	row := r.QueryRow(ctx, query, owner, timestamp.MustFromContext(ctx), dssql.CellUnionToCellIds(cells))
 	var ret int
 	err := row.Scan(&ret)
 	return ret, stacktrace.Propagate(err, "Error scanning subscription count row")

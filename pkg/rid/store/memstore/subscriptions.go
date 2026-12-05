@@ -164,6 +164,10 @@ func (r *repo) UpdateNotificationIdxsInCells(ctx context.Context, cells s2.CellU
 	return out, nil
 }
 
+func (r *repo) CurrentTime(ctx context.Context) time.Time {
+	return timestamp.MustFromContext(ctx)
+}
+
 func (r *repo) MaxSubscriptionCountInCellsByOwner(ctx context.Context, cells s2.CellUnion, owner dssmodels.Owner) (int, error) {
 
 	now := timestamp.MustFromContext(ctx)
