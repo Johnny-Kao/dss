@@ -10,6 +10,7 @@ import (
 	"github.com/interuss/dss/pkg/pb/ridpb"
 	ridmodels "github.com/interuss/dss/pkg/rid/models"
 	"github.com/interuss/dss/pkg/rid/operations"
+	"github.com/interuss/dss/pkg/timestamp"
 	"github.com/interuss/stacktrace"
 )
 
@@ -73,6 +74,10 @@ func (r *repo) UpdateNotificationIdxsInCells(ctx context.Context, cells s2.CellU
 	return r.consensus.HandleWritePayload[[]*ridmodels.Subscription](ctx, operations.ProposalPayload(&ridpb.Payload{Payload: &ridpb.Payload_UpdateNotificationIdxsInCellsRepoCall{
 		UpdateNotificationIdxsInCellsRepoCall: &ridpb.UpdateNotificationIdxsInCellsRepoCall{Cells: dssmodels.CellUnionToProto(cells)},
 	}}))
+}
+
+func (r *repo) CurrentTime(ctx context.Context) time.Time {
+	return timestamp.MustFromContext(ctx)
 }
 
 func (r *repo) MaxSubscriptionCountInCellsByOwner(ctx context.Context, cells s2.CellUnion, owner dssmodels.Owner) (int, error) {

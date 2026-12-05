@@ -35,6 +35,9 @@ type Subscription interface {
 	// UpdateNotificationIdxsInCells incremement the notification for each sub in the given cells.
 	UpdateNotificationIdxsInCells(ctx context.Context, cells s2.CellUnion) ([]*ridmodels.Subscription, error)
 
+	// CurrentTime returns the time basis used by this repository for time-dependent subscription checks.
+	CurrentTime(ctx context.Context) time.Time
+
 	// MaxSubscriptionCountInCellsByOwner finds, out of a set of cells, the cell with the most subscriptions
 	// belonging to the given owner, and returns that number.
 	MaxSubscriptionCountInCellsByOwner(ctx context.Context, cells s2.CellUnion, owner dssmodels.Owner) (int, error)
